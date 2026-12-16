@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip Planner | Ultimate Traveller Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="home.html" class="nav-brand"><span>Ultimate Traveller Explorer</span></a>
+    <button class="hamburger" aria-label="Menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="explore.html">Explore India</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="trip-planner.html" class="active">Trip Planner</a></li>
+      <li><a href="about.html">About & Contact</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="user-name">User</span>
+      <button class="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>Interactive Trip Planner</h2>
+      <p>Build your itinerary, choose dates and save your travel plans</p>
+    </div>
+
+    <div class="trip-form">
+      <h3 style="margin-bottom:1rem;">Create New Trip</h3>
+      <div class="form-row">
+        <div style="flex:1;min-width:180px;">
+          <label>Trip Name</label>
+          <input type="text" id="tripName" placeholder="e.g. South India Hills">
+        </div>
+        <div style="flex:1;min-width:140px;">
+          <label>Start Date</label>
+          <input type="date" id="startDate">
+        </div>
+        <div style="flex:1;min-width:140px;">
+          <label>End Date</label>
+          <input type="date" id="endDate">
+        </div>
+      </div>
+      <div class="form-row">
+        <div style="flex:1;">
+          <label>Search & Add Destinations</label>
+          <input type="text" id="tripSearch" placeholder="Type destination name...">
+          <div id="tripSearchResults" class="search-suggestions" style="position:relative;"></div>
+        </div>
+      </div>
+
+      <h4 style="margin:1rem 0 0.8rem;">Current Itinerary</h4>
+      <div id="itineraryList" class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));"></div>
+      <div id="emptyItinerary" class="empty-state" style="padding:1.5rem;">
+        <p>No destinations added yet. Search above to add places to your trip.</p>
+      </div>
+
+      <div style="margin-top:1.5rem;">
+        <button class="btn-primary" id="saveTripBtn">💾 Save Trip Plan</button>
+        <button class="btn-back" id="clearItineraryBtn" style="margin-left:0.6rem;">Clear</button>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem;">
+      <h3 style="margin-bottom:1.2rem;">Saved Travel Plans</h3>
+      <div id="savedTrips"></div>
+      <div id="emptySaved" class="empty-state hidden">
+        <div class="icon">📋</div>
+        <h3>No saved plans yet</h3>
+        <p>Create and save your first trip plan above.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;padding-top:0;">
+      © 2025 Ultimate Traveller Explorer 
+    </div>
+  </footer>
+
+  <button id="backToTop" class="back-to-top">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/trip-planner.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!requireAuth()) return;
+
+      const itineraryList = document.getElementById('itineraryList');
+      const emptyItinerary = document.getElementById('emptyItinerary');
+      const tripSearch = document.getElementById('tripSearch');
+      const searchResults = document.getElementById('tripSearchResults');
+
+      function renderItinerary() {
+        const dests = getItineraryDestinations();
+        if (dests.length === 0) {
+          itineraryList.innerHTML = '';
+          emptyItinerary.classList.remove('hidden');
+        } else {
+          emptyItinerary.classList.add('hidden');
+          itineraryList.innerHTML = dests.map((d, i) => `
+            <div class="dest-card" style="position:relative;">
+              <div class="img-wrap" style="height:140px;">
+                <img src="${d.image}" alt="${d.name}" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+                <span style="position:absolute;top:8px;left:8px;background:var(--sunset-orange);color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;">${i+1}</span>
+              </div>
+              <div class="content" style="padding:0.9rem;">
+                <h3 style="font-size:1rem;">${d.name}</h3>
+                <p style="font-size:0.8rem;margin-bottom:0.5rem;">${d.state}</p>
+                <button class="btn-delete-plan remove-itin" data-id="${d.id}" style="width:100%;">Remove</button>
+              </div>
+            </div>
+          `).join('');
+          itineraryList.querySelectorAll('.remove-itin').forEach(btn => {
+            btn.addEventListener('click', () => {
+              removeFromItinerary(btn.dataset.id);
+              renderItinerary();
+            });
+          });
+        }
+      }
+
+      // Search to add
+      tripSearch.addEventListener('input', () => {
+        const q = tripSearch.value.trim();
+        if (q.length < 2) {
+          searchResults.classList.remove('show');
+          return;
+        }
+        const results = searchDestinations(q).slice(0, 6);
+        searchResults.innerHTML = results.map(d => `
+          <div class="suggestion-item add-dest" data-id="${d.id}">
+            <img src="${d.image}" alt="${d.name}" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+            <div class="info"><h4>${d.name}</h4><span>${d.state}</span></div>
+          </div>
+        `).join('');
+        searchResults.classList.add('show');
+        searchResults.querySelectorAll('.add-dest').forEach(item => {
+          item.addEventListener('click', () => {
+            addToItinerary(item.dataset.id);
+            tripSearch.value = '';
+            searchResults.classList.remove('show');
+            renderItinerary();
+          });
+        });
+      });
+
+      document.getElementById('clearItineraryBtn').addEventListener('click', () => {
+        clearItinerary();
+        renderItinerary();
+      });
+
+      document.getElementById('saveTripBtn').addEventListener('click', () => {
+        const name = document.getElementById('tripName').value.trim() || 'My Trip';
+        const start = document.getElementById('startDate').value;
+        const end = document.getElementById('endDate').value;
+        const ids = currentItinerary;
+        if (ids.length === 0) {
+          alert('Please add at least one destination to your itinerary.');
+          return;
+        }
+        if (!start || !end) {
+          alert('Please select start and end dates.');
+          return;
+        }
+        if (new Date(end) < new Date(start)) {
+          alert('End date cannot be before start date.');
+          return;
+        }
+        createTrip(name, start, end, ids);
+        clearItinerary();
+        renderItinerary();
+        document.getElementById('tripName').value = '';
+        renderSavedTrips();
+        alert('Trip plan saved successfully!');
+      });
+
+      function renderSavedTrips() {
+        const trips = getSavedTrips();
+        const container = document.getElementById('savedTrips');
+        const empty = document.getElementById('emptySaved');
+        if (trips.length === 0) {
+          container.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        container.innerHTML = trips.map(t => {
+          const destNames = t.destinations.map(id => {
+            const d = getDestinationById(id);
+            return d ? d.name : '';
+          }).filter(Boolean).join(', ');
+          return `
+            <div class="saved-plan-card">
+              <div>
+                <h4>${t.name}</h4>
+                <div class="dates">${t.startDate} → ${t.endDate}</div>
+                <p style="font-size:0.85rem;color:#555;margin-top:0.3rem;">${destNames}</p>
+              </div>
+              <div class="plan-actions">
+                <button class="btn-view-plan view-plan" data-id="${t.id}">View</button>
+                <button class="btn-delete-plan delete-plan" data-id="${t.id}">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.delete-plan').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (confirm('Delete this trip plan?')) {
+              deleteTrip(btn.dataset.id);
+              renderSavedTrips();
+            }
+          });
+        });
+        container.querySelectorAll('.view-plan').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const trip = getTripById(btn.dataset.id);
+            if (!trip) return;
+            currentItinerary = [...trip.destinations];
+            document.getElementById('tripName').value = trip.name;
+            document.getElementById('startDate').value = trip.startDate;
+            document.getElementById('endDate').value = trip.endDate;
+            renderItinerary();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      renderItinerary();
+      renderSavedTrips();
+    });
+  </script>
+</body>
+</html>

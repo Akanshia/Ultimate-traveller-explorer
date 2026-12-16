@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destination | Ultimate Traveller Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="home.html" class="nav-brand">🌍 <span>Ultimate Traveller Explorer</span></a>
+    <button class="hamburger" aria-label="Menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="explore.html">Explore India</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="trip-planner.html">Trip Planner</a></li>
+      <li><a href="about.html">About & Contact</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="user-name">User</span>
+      <button class="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <div id="destContent">
+    <div class="spinner"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;padding-top:0;">
+      © Ultimate Traveller Explorer 
+    </div>
+  </footer>
+
+  <button id="backToTop" class="back-to-top">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/trip-planner.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!requireAuth()) return;
+
+      const id = getUrlParam('id');
+      const dest = getDestinationById(id);
+      const container = document.getElementById('destContent');
+
+      if (!dest) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding:5rem 1.5rem;">
+            <div class="icon">😕</div>
+            <h3>Destination not found</h3>
+            <p>The destination you are looking for does not exist.</p>
+            <a href="explore.html" class="btn-primary" style="margin-top:1.5rem;">Explore Destinations</a>
+          </div>`;
+        return;
+      }
+
+      document.title = `${dest.name} | Ultimate Traveller Explorer`;
+      const isFav = isFavourite(dest.id);
+
+      container.innerHTML = `
+        <div class="dest-hero" style="background-image:url('${dest.image}')">
+          <div class="dest-hero-content">
+            <div class="meta" style="margin-bottom:0.5rem;">
+              <span class="badge state" style="background:rgba(255,255,255,0.2);color:white;">${dest.state}</span>
+              <span class="badge" style="background:rgba(255,255,255,0.15);color:white;">${dest.city}</span>
+            </div>
+            <h1>${dest.name}</h1>
+            <p style="opacity:0.9;max-width:600px;">${dest.shortDescription}</p>
+          </div>
+        </div>
+
+        <div class="dest-detail">
+          <div class="dest-detail-grid">
+            <div>
+              <div class="detail-section">
+                <h3>📝 About</h3>
+                <p>${dest.description}</p>
+              </div>
+              <div class="detail-section">
+                <h3>⭐ Famous Attractions</h3>
+                <ul>${dest.attractions.map(a => `<li>• ${a}</li>`).join('')}</ul>
+              </div>
+              <div class="detail-section">
+                <h3>🎯 Popular Activities</h3>
+                <ul>${dest.activities.map(a => `<li>• ${a}</li>`).join('')}</ul>
+              </div>
+              <div class="detail-section">
+                <h3>🍽️ Local Food</h3>
+                <ul>${dest.localFood.map(f => `<li>• ${f}</li>`).join('')}</ul>
+              </div>
+            </div>
+            <div>
+              <div class="detail-section">
+                <h3>📅 Best Time to Visit</h3>
+                <p>${dest.bestTimeToVisit}</p>
+              </div>
+              <div class="detail-section">
+                <h3>💰 Approximate Budget</h3>
+                <p>${dest.estimatedBudget}</p>
+              </div>
+              <div class="detail-section">
+                <h3>📍 Nearby Attractions</h3>
+                <ul>${dest.nearbyAttractions.map(n => `<li>• ${n}</li>`).join('')}</ul>
+              </div>
+              <div class="detail-section">
+                <h3>🏷️ Categories</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                  ${dest.categories.map(c => `<span class="badge">${c}</span>`).join('')}
+                </div>
+              </div>
+              <div class="detail-actions">
+                <button class="btn-fav-detail ${isFav ? 'active' : ''}" data-id="${dest.id}">
+                  ${isFav ? '♥ Favourited' : '♡ Add to Favourites'}
+                </button>
+                <button class="btn-trip" id="addToTrip" data-id="${dest.id}">➕ Add to Trip Planner</button>
+                <a href="explore.html?state=${encodeURIComponent(dest.state)}" class="btn-back">← Back to Explore</a>
+              </div>
+             
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindFavButtons();
+      updateFavButtons();
+
+      document.getElementById('addToTrip').addEventListener('click', () => {
+        addToItinerary(dest.id);
+        alert(`"${dest.name}" added to your current itinerary! Go to Trip Planner to save your plan.`);
+      });
+    });
+  </script>
+</body>
+</html>

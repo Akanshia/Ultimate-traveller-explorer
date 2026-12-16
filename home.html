@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Ultimate Traveller Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="home.html" class="nav-brand">🌍 <span>Ultimate Traveller Explorer</span></a>
+    <button class="hamburger" aria-label="Menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="home.html" class="active">Home</a></li>
+      <li><a href="explore.html">Explore India</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="trip-planner.html">Trip Planner</a></li>
+      <li><a href="about.html">About & Contact</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="user-name">User</span>
+      <button class="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Explore India, Discover Your Journey!</h1>
+      <p>From breathtaking mountains to beautiful beaches, discover the incredible diversity of India.</p>
+      <a href="explore.html" class="btn-primary">Explore Now</a>
+      <a href="#popular" class="btn-secondary">Popular Destinations</a>
+    </div>
+  </section>
+
+  <div class="search-section">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search destinations, cities, states or categories..." autocomplete="off">
+      <button type="button" id="searchBtn" aria-label="Search">🔍</button>
+    </div>
+    <div id="searchSuggestions" class="search-suggestions"></div>
+  </div>
+
+  <section class="section" id="popular">
+    <div class="section-header">
+      <h2>Top Popular Destinations</h2>
+      <p>Handpicked favourites that travellers love the most</p>
+    </div>
+    <div class="cards-grid" id="popularGrid"></div>
+  </section>
+
+  <section class="section" style="background:#f0f4f8;">
+    <div class="section-header">
+      <h2>Explore by State</h2>
+      <p>Discover destinations across Indian states and union territories</p>
+    </div>
+    <div class="cards-grid" id="statesGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>Explore by Category</h2>
+      <p>Find destinations based on your travel style</p>
+    </div>
+    <div class="category-pills" id="categoryPills"></div>
+    <div class="cards-grid" id="categoryGrid"></div>
+  </section>
+
+  <section class="section" style="background:#f0f4f8;">
+    <div class="section-header">
+      <h2>Recommended for You</h2>
+      <p>More amazing places waiting to be explored</p>
+    </div>
+    <div class="cards-grid" id="recommendedGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Ultimate Traveller Explorer</h4>
+        <p style="font-size:0.9rem;opacity:0.8;">Discover the incredible beauty of India through our curated destinations.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="home.html">Home</a>
+        <a href="explore.html">Explore India</a>
+        <a href="favourites.html">Favourites</a>
+        <a href="trip-planner.html">Trip Planner</a>
+      </div>
+      <div>
+        <h4>More</h4>
+        <a href="about.html">About & Contact</a>
+        <a href="about.html#feedback">Feedback</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © Ultimate Traveller Explorer 
+    </div>
+  </footer>
+
+  <button id="backToTop" class="back-to-top" aria-label="Back to top">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!requireAuth()) return;
+
+      // Popular (Top suggestions)
+      const popularGrid = document.getElementById('popularGrid');
+      TOP_SUGGESTIONS.forEach(s => {
+        const dest = getDestinationById(s.id);
+        if (dest) popularGrid.innerHTML += createDestCard(dest);
+      });
+
+      // States
+      const states = getStatesWithDestinations();
+      const statesGrid = document.getElementById('statesGrid');
+      states.forEach(st => {
+        statesGrid.innerHTML += createStateCard(st);
+      });
+
+      // Categories
+      const cats = getAllCategories();
+      const pills = document.getElementById('categoryPills');
+      const catGrid = document.getElementById('categoryGrid');
+      cats.forEach((cat, i) => {
+        const pill = document.createElement('button');
+        pill.className = 'cat-pill' + (i === 0 ? ' active' : '');
+        pill.textContent = cat;
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          showCategoryDests(cat);
+        });
+        pills.appendChild(pill);
+      });
+      if (cats.length) showCategoryDests(cats[0]);
+
+      function showCategoryDests(cat) {
+        const dests = DESTINATIONS.filter(d => d.categories.includes(cat)).slice(0, 8);
+        catGrid.innerHTML = dests.map(d => createDestCard(d)).join('');
+        bindFavButtons();
+        updateFavButtons();
+      }
+
+      // Recommended (random-ish selection of others)
+      const usedIds = new Set(TOP_SUGGESTIONS.map(s => s.id));
+      const recommended = DESTINATIONS.filter(d => !usedIds.has(d.id)).slice(0, 8);
+      document.getElementById('recommendedGrid').innerHTML = recommended.map(d => createDestCard(d)).join('');
+
+      bindFavButtons();
+      updateFavButtons();
+      initSearch();
+    });
+  </script>
+</body>
+</html>

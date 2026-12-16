@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About & Contact | Ultimate Traveller Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="home.html" class="nav-brand">🌍 <span>Ultimate Traveller Explorer</span></a>
+    <button class="hamburger" aria-label="Menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="explore.html">Explore India</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="trip-planner.html">Trip Planner</a></li>
+      <li><a href="about.html" class="active">About & Contact</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="user-name">User</span>
+      <button class="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>About & Contact</h2>
+      <p>Learn more about the project and get in touch</p>
+    </div>
+
+    <div class="about-grid">
+      <div>
+        <div class="detail-section">
+          <h3>About Ultimate Traveller Explorer</h3>
+          <p>Ultimate Traveller Explorer is a travel discovery platform designed to help people explore the incredible beauty of India. From peaceful hill stations and beautiful beaches to historic monuments and cultural destinations, our aim is to make discovering India easier and more enjoyable.</p>
+          <p style="margin-top:0.8rem;">This website is a frontend-only college mini-project that demonstrates modern web development using HTML, CSS and JavaScript with LocalStorage for user data.</p>
+        </div>
+        <div class="detail-section">
+          <h3>Our Mission</h3>
+          <p>To inspire travellers to explore the diverse states and destinations of India through accurate information, beautiful photographs and practical tools like favourites and trip planning.</p>
+        </div>
+        <div class="detail-section">
+          <h3>Vision</h3>
+          <p>Make Indian tourism discovery accessible, organised and enjoyable for every kind of traveller — whether you love mountains, beaches, heritage or adventure.</p>
+        </div>
+      </div>
+
+      <div>
+      
+        <div class="contact-card">
+          <div class="icon">👨‍💻</div>
+          <div>
+            <h4> Team</h4>
+            <p>AAD</p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="icon">📧</div>
+          <div>
+            <h4>Email</h4>
+            <p>aadultinatetravel@gmail.com</p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="icon">📱</div>
+          <div>
+            <h4>Contact Number</h4>
+            <p>8248345566</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback" style="margin-top:3rem;">
+      <h3 style="margin-bottom:1rem;">Send Feedback</h3>
+      <p style="margin-bottom:1rem;color:#666;font-size:0.95rem;">This form saves feedback locally for demonstration. It does not send emails.</p>
+      <div class="feedback-form">
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="font-weight:600;font-size:0.9rem;">Name</label>
+          <input type="text" id="fbName" placeholder="Your name" style="width:100%;padding:0.7rem 1rem;border:2px solid #e5e7eb;border-radius:12px;margin-top:0.3rem;">
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="font-weight:600;font-size:0.9rem;">Email</label>
+          <input type="email" id="fbEmail" placeholder="your@email.com" style="width:100%;padding:0.7rem 1rem;border:2px solid #e5e7eb;border-radius:12px;margin-top:0.3rem;">
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="font-weight:600;font-size:0.9rem;">Message</label>
+          <textarea id="fbMessage" placeholder="Your feedback..."></textarea>
+        </div>
+        <button class="btn-primary" id="fbSubmit">Submit Feedback</button>
+        <div id="fbAlert" class="auth-alert" style="margin-top:1rem;"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom" style="border:none;padding-top:0;">
+      © Ultimate Traveller Explorer 
+    </div>
+  </footer>
+
+  <button id="backToTop" class="back-to-top">↑</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!requireAuth()) return;
+
+      document.getElementById('fbSubmit').addEventListener('click', () => {
+        const name = document.getElementById('fbName').value.trim();
+        const email = document.getElementById('fbEmail').value.trim();
+        const message = document.getElementById('fbMessage').value.trim();
+        const alert = document.getElementById('fbAlert');
+
+        if (!name || !email || !message) {
+          alert.textContent = 'Please fill all fields.';
+          alert.className = 'auth-alert show error';
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          alert.textContent = 'Please enter a valid email.';
+          alert.className = 'auth-alert show error';
+          return;
+        }
+
+        // Save to LocalStorage for demo
+        const feedbacks = JSON.parse(localStorage.getItem('ute_feedback') || '[]');
+        feedbacks.push({ name, email, message, date: new Date().toISOString() });
+        localStorage.setItem('ute_feedback', JSON.stringify(feedbacks));
+
+        alert.textContent = 'Thank you! Your feedback has been saved locally for demonstration.';
+        alert.className = 'auth-alert show success';
+        document.getElementById('fbName').value = '';
+        document.getElementById('fbEmail').value = '';
+        document.getElementById('fbMessage').value = '';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Ultimate Traveller Explorer</title>
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <h1><span>Ultimate Traveller Explorer</span></h1>
+        <p>Discover Incredible India</p>
+      </div>
+
+      <div id="authAlert" class="auth-alert"></div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="your@email.com" required>
+          <div class="error-msg" id="emailError">Please enter a valid email</div>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required>
+          <div class="error-msg" id="passwordError">Password is required</div>
+        </div>
+        <button type="submit" class="btn-auth">Login</button>
+      </form>
+
+      <div class="auth-switch">
+        Don't have an account? <a href="signup.html">Sign Up</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (isLoggedIn()) {
+      window.location.href = 'home.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const alertEl = document.getElementById('authAlert');
+      let valid = true;
+
+      // Reset errors
+      document.querySelectorAll('.error-msg').forEach(el => el.classList.remove('show'));
+      document.querySelectorAll('input').forEach(el => el.classList.remove('error'));
+
+      if (!email || !isValidEmail(email)) {
+        document.getElementById('emailError').classList.add('show');
+        document.getElementById('email').classList.add('error');
+        valid = false;
+      }
+      if (!password) {
+        document.getElementById('passwordError').classList.add('show');
+        document.getElementById('password').classList.add('error');
+        valid = false;
+      }
+      if (!valid) return;
+
+      const result = loginUser(email, password);
+      alertEl.textContent = result.message;
+      alertEl.className = 'auth-alert show ' + (result.success ? 'success' : 'error');
+
+      if (result.success) {
+        setTimeout(() => {
+          window.location.href = 'home.html';
+        }, 800);
+      }
+    });
+  </script>
+</body>
+</html>
