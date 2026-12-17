@@ -9,7 +9,7 @@
 </head>
 <body>
   <nav class="navbar">
-    <a href="home.html" class="nav-brand">🌍 <span>Ultimate Traveller Explorer</span></a>
+    <a href="home.html" class="nav-brand"><span>Ultimate Traveller Explorer</span></a>
     <button class="hamburger" aria-label="Menu">☰</button>
     <ul class="nav-links">
       <li><a href="home.html">Home</a></li>
@@ -52,7 +52,7 @@
       if (!dest) {
         container.innerHTML = `
           <div class="empty-state" style="padding:5rem 1.5rem;">
-            <div class="icon">😕</div>
+            <div class="icon"></div>
             <h3>Destination not found</h3>
             <p>The destination you are looking for does not exist.</p>
             <a href="explore.html" class="btn-primary" style="margin-top:1.5rem;">Explore Destinations</a>
@@ -79,37 +79,37 @@
           <div class="dest-detail-grid">
             <div>
               <div class="detail-section">
-                <h3>📝 About</h3>
+                <h3>About</h3>
                 <p>${dest.description}</p>
               </div>
               <div class="detail-section">
-                <h3>⭐ Famous Attractions</h3>
+                <h3>Famous Attractions</h3>
                 <ul>${dest.attractions.map(a => `<li>• ${a}</li>`).join('')}</ul>
               </div>
               <div class="detail-section">
-                <h3>🎯 Popular Activities</h3>
+                <h3>Popular Activities</h3>
                 <ul>${dest.activities.map(a => `<li>• ${a}</li>`).join('')}</ul>
               </div>
               <div class="detail-section">
-                <h3>🍽️ Local Food</h3>
+                <h3>Local Food</h3>
                 <ul>${dest.localFood.map(f => `<li>• ${f}</li>`).join('')}</ul>
               </div>
             </div>
             <div>
               <div class="detail-section">
-                <h3>📅 Best Time to Visit</h3>
+                <h3>Best Time to Visit</h3>
                 <p>${dest.bestTimeToVisit}</p>
               </div>
               <div class="detail-section">
-                <h3>💰 Approximate Budget</h3>
+                <h3>Approximate Budget</h3>
                 <p>${dest.estimatedBudget}</p>
               </div>
               <div class="detail-section">
-                <h3>📍 Nearby Attractions</h3>
+                <h3>Nearby Attractions</h3>
                 <ul>${dest.nearbyAttractions.map(n => `<li>• ${n}</li>`).join('')}</ul>
               </div>
               <div class="detail-section">
-                <h3>🏷️ Categories</h3>
+                <h3>Categories</h3>
                 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                   ${dest.categories.map(c => `<span class="badge">${c}</span>`).join('')}
                 </div>
